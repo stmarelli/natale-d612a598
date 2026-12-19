@@ -1,0 +1,55 @@
+/* Stile comune alle due pagine. Carattere Fredoka (licenza OFL), servito dalla cartella fonts/ */
+@font-face { font-family: "Fredoka"; font-weight: 400; font-display: swap; src: url("fonts/fredoka-400.ttf") format("truetype"); }
+@font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("fonts/fredoka-600.ttf") format("truetype"); }
+@font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("fonts/fredoka-700.ttf") format("truetype"); }
+
+:root { --rosso: #b8323f; --verde: #2e5e48; --legno: #9b6238; --oro: #ffd27a; --panna: #fffaf0; --ink: #33251f; }
+* { box-sizing: border-box; }
+/* cielo d'inverno e prato innevato */
+body { margin: 0; min-height: 100vh; color: var(--ink); font-family: "Fredoka", "Chalkboard SE", sans-serif;
+  background: radial-gradient(circle, rgba(255,255,255,.8) 2.5px, transparent 3px) 0 0 / 80px 96px, linear-gradient(180deg, #8fcdee, #e8f6fd 70%, #fff); }
+button { font-family: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.card { width: 100%; max-width: 468px; margin: 0 auto; padding: 20px 14px 36px; display: flex; flex-direction: column; gap: 14px; }
+.testa { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+h1 { margin: 0; font-size: 34px; line-height: 1.1; color: var(--verde); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; }
+h1 span { color: var(--rosso); display: block; }
+h2 { margin: 0; font-size: 30px; line-height: 1.15; color: var(--verde); text-wrap: balance; }
+h2:focus { outline: none; }
+.lead { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.staccionata { display: block; width: 100%; height: auto; }
+
+#gioco, #regalo { display: flex; flex-direction: column; gap: 14px; }
+.stato { display: flex; justify-content: center; }
+.conta { background: var(--panna); border: 2.5px solid var(--legno); border-radius: 24px; padding: 4px 18px 5px; font-size: 19px; font-weight: 700; }
+.conta b { color: var(--rosso); font-size: 24px; }
+.ultimo { background: var(--panna); border-radius: 18px; border-top: 8px solid var(--legno); padding: 12px 14px; min-height: 100px; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 4px; font-size: 16px; line-height: 1.35; }
+.ultimo strong { font-size: 19px; color: var(--verde); }
+.indizi { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.indizi li { background: var(--verde); color: #fff; border-radius: 14px; padding: 3px 12px 4px; font-size: 14px; font-weight: 600; }
+
+.btn { display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer; font-weight: 700; }
+.btn.go { min-height: 52px; padding: 0 26px; border-radius: 28px; background: var(--rosso); color: #fff; font-size: 19px; box-shadow: 0 5px 0 #7e1f29; align-self: center; }
+.btn.link { min-height: 44px; align-self: center; background: transparent; color: var(--verde); font-size: 15px; font-weight: 600; text-decoration: underline; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.box { background: var(--panna); border-radius: 20px; border-top: 8px solid var(--legno); padding: 14px 18px 18px; }
+.box.verde { border-top-color: var(--verde); }
+.box.oro { background: var(--oro); border-top: 0; padding-top: 16px; text-align: center; }
+.box h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--legno); }
+.box.verde h3 { color: var(--verde); }
+.box p { margin: 0; font-size: 17px; line-height: 1.45; }
+.box p + p { margin-top: 8px; }
+.box ul, .box ol { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.5; }
+.box li + li { margin-top: 4px; }
+.box a { color: var(--rosso); font-weight: 600; }
+.box .nota { font-size: 14px; opacity: .75; }
+.giorni { font-size: 20px !important; font-weight: 700; }
+.giorni b { color: var(--rosso); font-size: 40px; }
+.tag { background: var(--rosso); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; padding: 5px 16px 6px; border-radius: 14px; }
+.augurio { margin: 0; font-size: 36px; font-weight: 700; line-height: 1.2; color: var(--rosso); }
+.augurio span { font-size: 20px; color: var(--ink); }
+
+@keyframes pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) { .pop { animation: pop .45s ease-out; } }

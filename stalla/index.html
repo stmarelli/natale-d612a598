@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2e5e48">
+<title>Buon Natale, Mamma, Papà e Zia Laura</title>
+<link rel="stylesheet" href="../comune.css">
+<style>
+  .stalla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--legno); border-radius: 20px; padding: 10px; border: 4px solid #6f4224; }
+  .carta { aspect-ratio: 1; min-width: 0; padding: 4px; border-radius: 14px; border: 3px solid #6f4224; cursor: pointer;
+    background: repeating-linear-gradient(90deg, #c98f55 0 14px, #b9814b 14px 16px); font-size: 34px; font-weight: 700; }
+  .carta span { color: #fff; text-shadow: 0 3px 0 #6f4224; }
+  .carta svg { display: block; width: 100%; height: 100%; }
+  .carta.su { background: var(--panna); }
+  .carta.ok { background: #e3f2d9; border-color: var(--verde); cursor: default; }
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="testa">
+    <h1>Buon Natale,<span>Mamma, Papà e Zia&nbsp;Laura!</span></h1>
+    <div id="intro">
+      <p class="lead">Il vostro regalo è nascosto nella stalla.<br>Trovate le 6 coppie di animali: ogni coppia vale un indizio.</p>
+    </div>
+  </header>
+
+  <div id="gioco">
+    <div class="stato"><div class="conta"><b id="n">0</b> / 6 indizi</div></div>
+    <div class="ultimo" id="ultimo" aria-live="polite">Toccate due porte della stalla per vedere chi c'è dietro.</div>
+    <div class="stalla" id="stalla"></div>
+    <ul class="indizi" id="indizi"></ul>
+    <button class="btn link" type="button" id="apri">Aiuto, apritemi il regalo</button>
+  </div>
+
+  <div id="regalo" hidden></div>
+</main>
+
+<script src="../comune.js"></script>
+<script>
+  // Memory: 12 porte, 6 coppie di animali. Non si può perdere.
+  (function () {
+    var mazzo = NATALE.ANIMALI.concat(NATALE.ANIMALI);
+    for (var i = mazzo.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = mazzo[i]; mazzo[i] = mazzo[j]; mazzo[j] = t; }
+
+    var stalla = document.getElementById("stalla"), prima = null, fermo = false;
+
+    function copri(c) { c.classList.remove("su"); c.innerHTML = "<span>?</span>"; c.setAttribute("aria-label", "Porta chiusa numero " + c.dataset.n); }
+    function scopri(c) { c.classList.add("su"); c.innerHTML = NATALE.figura(c.dataset.a); c.setAttribute("aria-label", c.dataset.a); }
+
+    mazzo.forEach(function (a, i) {
+      var c = document.createElement("button");
+      c.type = "button"; c.className = "carta"; c.dataset.a = a; c.dataset.n = i + 1;
+      copri(c);
+      c.onclick = function () {
+        if (fermo || c === prima || c.classList.contains("ok")) return;
+        scopri(c);
+        if (!prima) { prima = c; return; }
+        if (prima.dataset.a === a) {
+          prima.classList.add("ok"); c.classList.add("ok"); prima = null;
+          NATALE.scopri();
+          document.getElementById("ultimo").scrollIntoView({ block: "nearest" });
+        } else {
+          fermo = true;
+          setTimeout(function () { copri(prima); copri(c); prima = null; fermo = false; }, 1200);
+        }
+      };
+      stalla.appendChild(c);
+    });
+    NATALE.avvia();
+  })();
+</script>
+</body>
+</html>

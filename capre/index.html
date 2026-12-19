@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2e5e48">
+<title>Buon Natale, Emma e Alessio</title>
+<link rel="stylesheet" href="../comune.css">
+<style>
+  .prato { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; background: #fff; border-radius: 20px; padding: 10px; border: 4px solid var(--verde); }
+  .buca { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 16px; background: #dff0fa; cursor: pointer; overflow: hidden; touch-action: manipulation; }
+  .buca svg { position: absolute; left: 8%; bottom: 14%; width: 84%; height: 84%; }
+  /* il mucchio di fieno davanti */
+  .buca::after { content: ""; position: absolute; left: -5%; right: -5%; bottom: -12%; height: 40%; border-radius: 50% 50% 0 0; border: 3px solid #a9781f;
+    background: repeating-linear-gradient(72deg, #f0c75e 0 6px, #dcae3f 6px 9px); }
+  @media (prefers-reduced-motion: no-preference) { .buca svg { animation: su .18s ease-out; } }
+  @keyframes su { from { transform: translateY(45%); } }
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="testa">
+    <h1>Buon Natale,<span>Emma e Alessio!</span></h1>
+    <div id="intro">
+      <p class="lead">Disastro: le capre sono scappate col vostro regalo!<br>Acchiappatene 6: ognuna restituisce un indizio.</p>
+    </div>
+  </header>
+
+  <div id="gioco">
+    <div class="stato"><div class="conta"><b id="n">0</b> / 6 indizi</div></div>
+    <div class="ultimo" id="ultimo" aria-live="polite">Toccate la capra appena spunta dal fieno. Gli altri animali non c'entrano.</div>
+    <div class="prato" id="prato"></div>
+    <button class="btn go" type="button" id="via">Aprite il recinto!</button>
+    <ul class="indizi" id="indizi"></ul>
+    <button class="btn link" type="button" id="apri">Capre imprendibili, apritemi il regalo</button>
+  </div>
+
+  <div id="regalo" hidden></div>
+</main>
+
+<script src="../comune.js"></script>
+<script>
+  // Acchiappa la capra: spunta in un mucchio di fieno a caso; ogni tanto spunta un altro animale.
+  (function () {
+    var prato = document.getElementById("prato"), msg = document.getElementById("ultimo");
+    var buche = [], qui = -1, chi = "", prese = 0, timer = null, ultimoEraAltro = false;
+
+    function caso(n) { return Math.floor(Math.random() * n); }
+    function svuota() { if (qui >= 0) { buche[qui].innerHTML = ""; buche[qui].dataset.chi = ""; buche[qui].setAttribute("aria-label", "Fieno"); } }
+
+    function spunta() {
+      clearTimeout(timer);
+      svuota();
+      var nuovo; do { nuovo = caso(9); } while (nuovo === qui);
+      qui = nuovo;
+      // mai due intrusi di fila: la capra non si fa aspettare troppo
+      chi = !ultimoEraAltro && Math.random() < .3 ? ["mucca", "asino", "cavallo", "pecora", "coniglio"][caso(5)] : "capra";
+      ultimoEraAltro = chi !== "capra";
+      buche[qui].innerHTML = NATALE.figura(chi); buche[qui].dataset.chi = chi; buche[qui].setAttribute("aria-label", chi);
+      timer = setTimeout(spunta, 1500 - prese * 90);   // ogni preso, un po' più veloci
+    }
+
+    function tocca(i) {
+      if (!timer) return;
+      var trovato = buche[i].dataset.chi;
+      if (trovato === "capra") {
+        prese++;
+        if (NATALE.scopri()) { clearTimeout(timer); timer = null; svuota(); } else spunta();
+        msg.scrollIntoView({ block: "nearest" });
+      } else if (trovato) {
+        var f = trovato === "mucca" || trovato === "pecora";
+        msg.innerHTML = "<strong>" + (f ? "Quella è una " : "Quello è un ") + trovato + "!</strong><span>Simpatico, ma non ha il vostro regalo.</span>";
+      }
+    }
+
+    for (var i = 0; i < 9; i++) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "buca"; b.setAttribute("aria-label", "Fieno");
+      b.addEventListener("pointerdown", tocca.bind(null, i));
+      b.addEventListener("click", function (i, e) { if (e.detail === 0) tocca(i); }.bind(null, i));   // tastiera
+      prato.appendChild(b); buche.push(b);
+    }
+    document.getElementById("via").onclick = function () { this.hidden = true; spunta(); prato.scrollIntoView({ block: "nearest" }); };
+    document.getElementById("apri").addEventListener("click", function () { clearTimeout(timer); timer = null; });
+    NATALE.avvia();
+  })();
+</script>
+</body>
+</html>
